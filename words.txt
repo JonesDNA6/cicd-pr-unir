@@ -1,0 +1,8 @@
+manzana
+pera
+uva
+manzana
+naranja
+pera
+limon
+kiwi
