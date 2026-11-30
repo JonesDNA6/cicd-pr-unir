@@ -8,6 +8,51 @@ Los comandos del Makefile funcionarán en Linux y MacOS. En caso de usar Windows
 
 ## Ejecución
 
-python3 main.py <filename> <dup>
-  filename: **ruta** al fichero que contiene la lista de palabras, una por línea
-  dup: **yes|no**, yes para eliminar palabras duplicadas, no para mantener la lista
+El script requiere Python 3.10 o una versión posterior.
+
+### Uso básico
+
+Desde la raíz del repositorio:
+
+```bash
+python main.py
+```
+
+Sin argumentos, el programa usa `words.txt` y conserva los elementos duplicados.
+
+Para indicar el fichero y el comportamiento de los duplicados:
+
+```bash
+python main.py <fichero> <dup>
+```
+
+- `<fichero>`: ruta al fichero de palabras, una por línea.
+- `<dup>`: `yes` para eliminar palabras duplicadas o `no` para conservarlas.
+
+Ejemplos:
+
+```bash
+python main.py words.txt yes
+python main.py words.txt no
+python main.py palabras.txt yes
+```
+
+En Windows puede usarse `py` en lugar de `python`:
+
+```powershell
+py main.py words.txt yes
+```
+
+La bandera de duplicados también acepta los valores `true`, `1`, `si` y `sí` para eliminarlos, y `false` o `0` para conservarlos. Si no se encuentra el fichero, el programa informa del problema y utiliza las palabras predeterminadas.
+
+El programa lee el contenido con codificación UTF-8, ignora las líneas vacías y muestra al final la lista ordenada alfabéticamente.
+
+### Ejecución con Make
+
+En Linux o macOS puedes ejecutar la configuración existente de Docker:
+
+```bash
+make run
+```
+
+Esta ruta monta el directorio actual en el contenedor y ejecuta `main.py words.txt yes`.
