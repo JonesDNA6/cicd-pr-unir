@@ -34,17 +34,23 @@ def remove_duplicates(items: Iterable[str]) -> list[str]:
     return list(dict.fromkeys(items))
 
 
-def load_words(filepath: Path, fallback: list[str] | None = None) -> list[str]:
-    """Lee líneas no vacías de un archivo UTF-8; si no existe, usa la lista de respaldo."""
-    if not filepath.is_file():
-        print(f"El fichero {filepath} no existe. Se usarán palabras por defecto.")
-        # Se devuelve una copia para evitar mutar la lista original por accidente.
-        return list(fallback) if fallback is not None else []
+def load_words(
+    filepath: Path, fallback: list[str] | None = None
+) -> tuple[list[str], bool]:
+    """Lee líneas no vacías de un archivo UTF-8.
 
-    # Se especifica encoding="utf-8" para evitar problemas con tildes o caracteres especiales.
-    with filepath.open("r", encoding="utf-8") as file:
+    Devuelve la lista de palabras y un indicador de si se usó el respaldo
+    porque el fichero no existía.
+    """
+    if not filepath.is_file():
+        # Se devuelve una copia para evitar mutar la lista original por accidente.
+        return (list(fallback) if fallback is not None else []), True
+
+    # utf-8-sig acepta tanto UTF-8 sin BOM como con BOM (Notepad, PowerShell),
+    # evitando que el BOM acabe formando parte de la primera palabra.
+    with filepath.open("r", encoding="utf-8-sig") as file:
         # Limpia espacios/saltos de línea e ignora líneas que queden vacías.
-        return [line.strip() for line in file if line.strip()]
+        return [line.strip() for line in file if line.strip()], False
 
 
 def parse_args(argv: list[str]) -> tuple[str, bool]:
@@ -77,7 +83,11 @@ def parse_args(argv: list[str]) -> tuple[str, bool]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Flujo principal del programa. Retorna 0 si finaliza bien o 1 ante error de argumentos."""
+    """Flujo principal del programa.
+
+    Retorna 0 si finaliza bien, 1 ante error de argumentos y 2 si el fichero
+    indicado no existe y se usan las palabras por defecto.
+    """
     # Permite inyectar argumentos en pruebas unitarias; si es None, toma sys.argv.
     args = sys.argv if argv is None else argv
 
@@ -90,13 +100,21 @@ def main(argv: list[str] | None = None) -> int:
 
     filepath = Path(filename)
     print(f"Se leerán las palabras del fichero {filepath}")
-    words = load_words(filepath, fallback=DEFAULT_WORDS)
+    words, used_fallback = load_words(filepath, fallback=DEFAULT_WORDS)
+
+    if used_fallback:
+        # Un aviso en stderr y un código distinto permiten detectar rutas erróneas
+        # en scripts o en integración continua sin romper la ejecución.
+        print(
+            f"El fichero {filepath} no existe. Se usarán palabras por defecto.",
+            file=sys.stderr,
+        )
 
     if deduplicate:
         words = remove_duplicates(words)
 
     print(sort_items(words, ascending=True))
-    return 0
+    return 2 if used_fallback else 0
 
 
 if __name__ == "__main__":

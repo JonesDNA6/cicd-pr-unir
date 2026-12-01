@@ -43,9 +43,9 @@ En Windows puede usarse `py` en lugar de `python`:
 py main.py words.txt yes
 ```
 
-La bandera de duplicados también acepta los valores `true`, `1`, `si` y `sí` para eliminarlos, y `false` o `0` para conservarlos. Si no se encuentra el fichero, el programa informa del problema y utiliza las palabras predeterminadas.
+La bandera de duplicados también acepta los valores `true`, `1`, `si` y `sí` para eliminarlos, y `false` o `0` para conservarlos. Si no se encuentra el fichero, el programa avisa por la salida de error, utiliza las palabras predeterminadas y devuelve el código de salida `2`.
 
-El programa lee el contenido con codificación UTF-8, ignora las líneas vacías y muestra al final la lista ordenada alfabéticamente.
+El programa lee el contenido con codificación UTF-8 —admitiendo también ficheros con BOM—, ignora las líneas vacías y muestra al final la lista ordenada alfabéticamente.
 
 ### Ejecución con Make
 
